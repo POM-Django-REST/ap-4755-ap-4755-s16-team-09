@@ -83,3 +83,16 @@ def user_detail(request, user_id):
     return render(
         request, "authentication/user_detail.html", {"target_user": target_user}
     )
+
+
+from rest_framework import generics
+from .serializers import CustomUserSerializer
+
+class UserListCreateAPIView(generics.ListCreateAPIView):
+    queryset = CustomUser.get_all() 
+    serializer_class = CustomUserSerializer
+
+class UserDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = CustomUser.get_all()
+    serializer_class = CustomUserSerializer
+    lookup_field = 'id' 
