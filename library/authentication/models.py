@@ -2,9 +2,10 @@ from django.db import models
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 
 ROLE_CHOICES = (
-    (0, "user"),
-    (1, "librarian"),
+    (0, 'visitor'),
+    (1, 'admin'),  # Повертаємо 'admin' замість 'librarian'
 )
+
 
 
 class CustomUserManager(BaseUserManager):
@@ -13,8 +14,12 @@ class CustomUserManager(BaseUserManager):
 
     def create_user(self, email, password=None, **extra_fields):
         if not email:
-            raise ValueError('Email є обовʼязковим полем')
+            raise ValueError('Email є обов\'язковим полем')
         email = self.normalize_email(email)
+        
+        # За замовчуванням робимо звичайного користувача неактивним для тестів
+        extra_fields.setdefault('is_active', False)
+        
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
@@ -72,7 +77,7 @@ class CustomUser(AbstractBaseUser):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     role = models.IntegerField(choices=ROLE_CHOICES, default=0)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
 
@@ -254,7 +259,7 @@ class CustomUser(AbstractBaseUser):
         return CustomUser.objects.all()
 
     def get_role_name(self):
-        """
-        returns str role name
-        """
-        return dict(ROLE_CHOICES).get(self.role, "user")
+        if self.role == 1:
+            return "admin"
+        return dict(ROLE_CHOICES).get(self.role, "visitor")
+

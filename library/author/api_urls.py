@@ -1,8 +1,7 @@
 from django.urls import path
-from . import views
+from .views import AuthorListCreateAPIView, AuthorDetailAPIView
 
 urlpatterns = [
-    path("", views.AuthorListCreateAPIView.as_view(), name="author-list-api"),
-    
-    path("<int:id>/", views.AuthorDetailAPIView.as_view(), name="author-detail-api"),
+    path('author/', AuthorListCreateAPIView.as_view(), name='author-list-create'),
+    path('author/<int:id>/', AuthorDetailAPIView.as_view(), name='author-detail'),
 ]
